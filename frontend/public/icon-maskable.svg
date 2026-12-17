@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Android ("maskable") icon: the same art as icon.svg, shrunk to 80% so it
+       survives Android trimming icons into circles and other shapes (only a
+       circle 80% of the width is guaranteed to show). Keep it in step with
+       icon.svg, then run `npm run icons` in frontend/. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a63"/>
+      <stop offset="1" stop-color="#0e1431"/>
+    </linearGradient>
+    <!-- the lit crescent: the bright circle minus the Moon's dark disc -->
+    <mask id="lit" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="white"/>
+      <circle cx="224" cy="230" r="154" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <circle cx="224" cy="230" r="154" fill="#16214f"/>
+    <circle cx="305.5" cy="230" r="155" fill="#f3efe0" mask="url(#lit)"/>
+    <circle cx="348" cy="205" r="22.5" fill="#ded8be"/>
+    <circle cx="369" cy="287" r="15.5" fill="#ded8be"/>
+    <circle cx="307.5" cy="307.5" r="13" fill="#ded8be"/>
+    <path d="M122 94.5 L131.6 123.4 L160.5 133 L131.6 142.6 L122 171.5 L112.4 142.6 L83.5 133 L112.4 123.4 Z" fill="#ffd271"/>
+    <path d="M173 316.5 L178.4 332.6 L194.5 338 L178.4 343.4 L173 359.5 L167.6 343.4 L151.5 338 L167.6 332.6 Z" fill="#ffd271"/>
+    <path d="M410 362.5 L416.5 382 L436 388.5 L416.5 395 L410 414.5 L403.5 395 L384 388.5 L403.5 382 Z" fill="#ffd271"/>
+    <circle cx="91" cy="266" r="6" fill="#fff"/>
+  </g>
+</svg>
