@@ -17,6 +17,7 @@ import SkyEvents from './components/SkyEvents.jsx'
 import ConstellationGame from './components/ConstellationGame.jsx'
 import StargazerLog from './components/StargazerLog.jsx'
 import { useStargazerLog } from './lib/useStargazerLog.js'
+import { useInstall } from './lib/install.js'
 import { load, save } from './lib/storage.js'
 import { toISO, fromISO, tzOffsetHours } from './lib/time.js'
 
@@ -61,6 +62,8 @@ export default function App() {
   const [results, setResults] = useState([])
   const [open, setOpen] = useState(null)
   const log = useStargazerLog()
+  const installer = useInstall()
+  const [installTip, setInstallTip] = useState(false)
   const closeModal = useCallback(() => setOpen(null), [])
 
   // Theme attribute. Red night-vision mode always sits on top of the dark
@@ -185,6 +188,16 @@ export default function App() {
               </div>
             </div>
             <div className="topbtns">
+              {installer.mode && (
+                <button
+                  className="themebtn"
+                  onClick={() => (installer.mode === 'prompt' ? installer.install() : setInstallTip((t) => !t))}
+                  aria-expanded={installer.mode === 'ios' ? installTip : undefined}
+                  title="Put Thales of the Cosmos on your home screen so it opens like an app, even with no signal"
+                >
+                  📲 {installer.mode === 'ios' ? 'Add to Home Screen' : 'Install app'}
+                </button>
+              )}
               <button
                 className={'themebtn' + (redLight ? ' active' : '')} onClick={() => setRedLight((r) => !r)}
                 aria-pressed={redLight} title="Turns the whole screen red so it doesn't spoil your night vision outside"
@@ -198,6 +211,16 @@ export default function App() {
               )}
             </div>
           </div>
+
+          {installer.mode === 'ios' && installTip && (
+            <div className="installtip" role="note">
+              <span>
+                In <b>Safari</b>, tap the <b>Share</b> button <span aria-hidden="true">(a square with an arrow ⬆️)</span>,
+                then choose <b>Add to Home Screen</b>. Thales of the Cosmos will open like an app, even with no signal.
+              </span>
+              <button onClick={() => setInstallTip(false)} aria-label="Close">✕</button>
+            </div>
+          )}
 
           {/* location row */}
           <div className="locrow">

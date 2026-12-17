@@ -80,6 +80,14 @@ h1, h2, h3 { font-family:var(--ff-display); font-weight:600; letter-spacing:-.01
 .themebtn:hover { background:rgba(255,255,255,.18); }
 .themebtn.active { background:#ff6b5e; border-color:#ff6b5e; color:#1a0503; }
 .topbtns { display:flex; gap:8px; flex-wrap:wrap; }
+.installtip {
+  display:flex; gap:10px; align-items:flex-start; margin-top:14px; padding:12px 14px;
+  background:rgba(10,15,40,.6); border:1px solid rgba(255,210,113,.45); border-radius:14px;
+  color:#eef2ff; font-size:.9rem; line-height:1.45;
+}
+.installtip button {
+  flex:none; background:none; border:0; color:#c7d0f5; font-size:1rem; cursor:pointer; padding:0 2px;
+}
 
 /* Red night-vision mode: a red veil multiplied over the (dark) page removes
    every bit of green and blue light, so the screen can't spoil eyes that have

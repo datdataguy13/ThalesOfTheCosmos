@@ -34,6 +34,33 @@ reason instead of myth, around 2,600 years ago.
 - 🔴 **Night-vision mode** — turns the whole screen red so it doesn't spoil dark-adapted eyes.
 - 📴 **Works offline** — after one online visit the app opens with no signal.
 
+## Put it on your phone or computer
+
+Thales of the Cosmos installs like an app: its own icon, full screen, and it
+opens with no signal once you've visited it online (handy in the garden or at
+a campsite). Nothing to download from an app store.
+
+**iPhone or iPad**
+1. Open https://datdataguy13.github.io/ThalesOfTheCosmos/ in **Safari**.
+2. Tap the **Share** button (the square with an arrow ⬆️).
+3. Scroll down and tap **Add to Home Screen**, then **Add**.
+
+The app's **📲 Add to Home Screen** button at the top shows these steps too.
+
+**Android**
+1. Open https://datdataguy13.github.io/ThalesOfTheCosmos/ in **Chrome**.
+2. Tap the **📲 Install app** button at the top of the page, or the ⋮ menu →
+   **Install app**.
+
+**Windows, Mac or ChromeOS (Chrome or Edge)**
+1. Open the link, then click **📲 Install app** at the top of the page, or the
+   install icon at the right end of the address bar.
+
+Badges you've ticked off and your last place are saved on the device only. On
+an iPhone or iPad the home-screen app keeps its own copy, separate from Safari,
+so badges ticked in Safari before installing won't carry over. Updates arrive
+on their own the next time the app is opened with a signal.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 18 or newer.
@@ -73,7 +100,7 @@ published dates and known geometry:
   hemisphere, full-Moon names, and the highlights list's variety.
 - **Space Station** (`src/lib/iss.test.js`) — passes from a fixed published
   orbit are high enough, long enough and in a dark sky.
-- **Ask the sky**, **weather**, **time zones**, **sky-dome geometry** and
+- **Ask the sky**, **weather**, **time zones**, **sky-dome geometry**, the **install button** and
   **badges** — each in its own `*.test.js` next to the code. The weather tests
   use canned answers, so nothing needs the internet.
 
@@ -91,6 +118,10 @@ live site.
 - Geolocation and the Web Speech API (read-aloud) require a **secure context** —
   `localhost` during development, or an `https://` URL when you deploy.
 - The star patterns are drawn to be recognisable, not to exact scale.
+- The app icon's master drawing is `frontend/public/icon.svg` (and
+  `icon-maskable.svg`, the same art shrunk for Android's round icons). After
+  editing them, run `npm run icons` in `frontend/` to remake the PNGs, then bump
+  `CACHE` in `frontend/public/sw.js` so installed copies pick up the change.
 
 ## Credits
 

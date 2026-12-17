@@ -5,7 +5,7 @@
 // What it never keeps: live data — weather, place names and the Space Station's
 // orbit always come fresh from the network, and the app copes without them.
 
-const CACHE = 'cosmos-shell-v1'
+const CACHE = 'cosmos-shell-v2'
 const BASE = self.registration.scope // e.g. https://example.github.io/ThalesOfTheCosmos/
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com']
 
