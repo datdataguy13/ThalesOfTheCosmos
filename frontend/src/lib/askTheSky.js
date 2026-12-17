@@ -27,15 +27,28 @@ function planetStatus(key, sky) {
   return { up: true, alt, dir: p.dir }
 }
 
+// Lowercase with accents taken off, so "bootes" finds Boötes.
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+// Whole words only, so "lion" isn't found inside "million" or "harp" in "sharp".
+const hasWords = (text, phrase) => new RegExp(`\\b${phrase}\\b`).test(text)
+
 function findPlanet(q) {
-  return PLANET_NAMES.find((n) => q.includes(n.toLowerCase()))
+  return PLANET_NAMES.find((n) => hasWords(q, n.toLowerCase()))
+}
+
+// Everything a constellation can be asked about by: its name, each nickname
+// ("The Great Bear / The Plough" gives "great bear" and "plough") and the last
+// word of each nickname ("bear"). A describing word on its own, such as
+// "great" or "southern", isn't enough.
+function namesFor(c) {
+  const nicknames = c.title.split(/[/()]/).map((s) => plain(s).replace(/^\s*the\s+/, '').trim()).filter(Boolean)
+  return [plain(c.name), ...nicknames, ...nicknames.map((n) => n.split(' ').pop())]
 }
 
 function findConstellation(q, constellations) {
-  return constellations.find((c) => {
-    const words = [c.name.toLowerCase(), ...c.title.toLowerCase().split(/[^a-z]+/)].filter((w) => w.length > 3)
-    return words.some((w) => q.includes(w))
-  })
+  const text = plain(q)
+  return constellations.find((c) => namesFor(c).some((name) => hasWords(text, name)))
 }
 
 // Each rule: a test on the lowercased question, and an answer builder.
@@ -161,7 +174,7 @@ const RULES = [
     answer: () => `The sky is dark at night because your side of the Earth is turned away from the Sun, so there's no sunlight lighting up our air and making it blue. Space itself looks black because it's mostly empty — there's nothing between the stars to catch the light.`,
   },
   {
-    test: (q) => /space station|iss|satellite/.test(q),
+    test: (q) => /space station|\biss\b|satellite/.test(q),
     answer: () => `Yes! The International Space Station looks like a bright, steady "star" that glides smoothly across the sky in a few minutes — it doesn't blink or twinkle like a plane. It passes over most places every so often, usually best seen in the hour after sunset or before sunrise.`,
   },
   {

@@ -34,6 +34,11 @@ jobs:
         run: npm ci
         working-directory: frontend
 
+      # A failing test stops the deploy, so the live site keeps the last good version.
+      - name: Test
+        run: npm test
+        working-directory: frontend
+
       - name: Build
         run: npm run build
         working-directory: frontend
