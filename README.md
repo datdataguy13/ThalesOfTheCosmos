@@ -54,6 +54,33 @@ npm run build      # outputs to frontend/dist
 npm run preview    # preview the production build
 ```
 
+## Tests
+
+```bash
+cd frontend
+npm test
+```
+
+The tests check the parts that are easy to get subtly wrong, against real,
+published dates and known geometry:
+
+- **Astronomy** (`src/astro.test.js`) — Moon phases on real dates (the 2024 solar
+  eclipse, the 2025 lunar eclipse, the Dec 2026 Cold Moon), the Sun at the
+  equinox and solstice, the 2020 Jupiter–Saturn conjunction, Venus at greatest
+  elongation, and the Southern Cross staying up all night from Sydney but never
+  rising over London.
+- **Sky calendar** (`src/lib/events.test.js`) — the right showers for each
+  hemisphere, full-Moon names, and the highlights list's variety.
+- **Space Station** (`src/lib/iss.test.js`) — passes from a fixed published
+  orbit are high enough, long enough and in a dark sky.
+- **Ask the sky**, **weather**, **time zones**, **sky-dome geometry** and
+  **badges** — each in its own `*.test.js` next to the code. The weather tests
+  use canned answers, so nothing needs the internet.
+
+GitHub runs the tests and a build on every pull request, and the deploy to
+GitHub Pages stops if any test fails, so a broken change never reaches the
+live site.
+
 ## Notes
 
 - **Location, weather, the weekly forecast and Space Station passes need the
