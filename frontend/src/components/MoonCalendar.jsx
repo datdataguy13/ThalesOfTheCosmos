@@ -9,6 +9,9 @@ const HOUR = 3600000
 
 // Which of the four main phases (if any) happens during a day: the Moon's
 // angle from the Sun passes the target between one midnight and the next.
+// How the short markers are read aloud.
+const MARKER_WORDS = { '1st Qtr': 'First Quarter', 'Last Qtr': 'Last Quarter' }
+
 function markerFor(startMs) {
   const before = moonPhaseAt(startMs).elong
   const after = moonPhaseAt(startMs + 24 * HOUR).elong
@@ -62,12 +65,12 @@ export default function MoonCalendar({ dateStr, todayStr, onPick, southern, tzHo
             key={d.iso}
             className={'calday' + (d.iso === dateStr ? ' sel' : '') + (d.iso === todayStr ? ' today' : '') + (d.marker ? ' main' : '')}
             onClick={() => onPick(d.iso)}
-            aria-label={`${title} ${d.day}${d.marker ? ', ' + d.marker + ' Moon' : ''}`}
             aria-pressed={d.iso === dateStr}
           >
-            <span className="calnum">{d.day}</span>
+            <span className="calnum">{d.day}<span className="sr-only"> {title}</span></span>
             <Moon frac={d.frac} size={30} flip={southern} />
-            <span className="calmark">{d.marker || ''}</span>
+            <span className="calmark" aria-hidden="true">{d.marker || ''}</span>
+            {d.marker && <span className="sr-only">, {MARKER_WORDS[d.marker] || d.marker} Moon</span>}
           </button>
         ))}
       </div>

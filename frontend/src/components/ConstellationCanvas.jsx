@@ -56,7 +56,9 @@ function draw(canvas, data, w, h) {
 }
 
 // Fills its parent's width; height set by the `ratio` (height = width * ratio).
-export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320 }) {
+// `label` describes the drawing for screen readers; leave it out where the
+// constellation's name is already written beside it.
+export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320, label }) {
   const ref = useRef(null)
   const wrapRef = useRef(null)
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320
   }, [data, ratio, maxHeight])
   return (
     <div ref={wrapRef} className="cc-wrap">
-      <canvas ref={ref} />
+      <canvas ref={ref} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} />
     </div>
   )
 }

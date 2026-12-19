@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   blendCamera, cameraFromDevice, cameraFromLook, fromAltAz, horizonCircle,
-  project, scaleFor, toAltAz, toHorizon, turnCamera,
+  describeSky, project, scaleFor, toAltAz, toHorizon, turnCamera, whereIs,
 } from './dome.js'
 import { altOf, computeSky } from '../astro.js'
 
@@ -103,5 +103,28 @@ describe('catalogue stars', () => {
     const sky = computeSky(new Date(2026, 11, 1), 22, 51.5, -0.13, 0)
     const v = toHorizon(83, 0, sky.lst, sky.lat, sky.T) // Orion's middle
     expect(toAltAz(v).alt).toBeCloseTo(altOf(83, 0, sky), 9)
+  })
+})
+
+describe('describing the sky in words', () => {
+  it.each([
+    [10, 135, 'low in the south-east'],
+    [35, 270, 'halfway up in the west'],
+    [65, 0, 'high in the north'],
+    [85, 200, 'almost straight overhead'],
+    [5, 22.5, 'low in the north-north-east'],
+  ])('%i° up towards %i° is "%s"', (alt, az, words) => {
+    expect(whereIs(fromAltAz(alt, az))).toBe(words)
+  })
+
+  it('lists what is up, with where to look', () => {
+    expect(describeSky(
+      [{ label: 'Moon', v: fromAltAz(30, 180) }, { label: 'Jupiter', v: fromAltAz(10, 90) }],
+      [{ label: 'Orion', v: fromAltAz(25, 135) }],
+    )).toBe('Above the horizon: Moon, halfway up in the south; Jupiter, low in the east. Constellations up: Orion, halfway up in the south-east.')
+  })
+
+  it('says so when nothing bright is up', () => {
+    expect(describeSky([], [])).toBe('No Moon or bright planets are above the horizon.')
   })
 })

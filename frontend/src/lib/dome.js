@@ -6,7 +6,7 @@
 // which way you're looking. Dragging with a cursor builds the camera from a
 // compass direction and a height; on a phone it comes from the motion sensors.
 
-import { altaz, precess, DEG, RAD, n360 } from '../astro.js'
+import { altaz, precess, dirOf, DEG, RAD, n360 } from '../astro.js'
 
 // Direction of a catalogue sky position (J2000 RA/Dec, degrees) for a place
 // and moment. T (Julian centuries since 2000, from computeSky) moves it onto
@@ -112,4 +112,29 @@ export function horizonCircle(cam, scale, cx, cy) {
   const radius = Math.hypot(x1 - x, y1 - y)
   const probeInside = Math.hypot(probe[0] - x, probe[1] - y) < radius
   return { ...line, x, y, radius, groundInside: probeIsGround ? probeInside : !probeInside }
+}
+
+// Where to look, in words a child (or a screen reader) can use:
+// "high in the south-east", "low in the west", "almost straight overhead".
+const COMPASS_WORDS = {
+  N: 'north', NNE: 'north-north-east', NE: 'north-east', ENE: 'east-north-east',
+  E: 'east', ESE: 'east-south-east', SE: 'south-east', SSE: 'south-south-east',
+  S: 'south', SSW: 'south-south-west', SW: 'south-west', WSW: 'west-south-west',
+  W: 'west', WNW: 'west-north-west', NW: 'north-west', NNW: 'north-north-west',
+}
+
+export function whereIs(v) {
+  const { alt, az } = toAltAz(v)
+  if (alt >= 80) return 'almost straight overhead'
+  const height = alt < 20 ? 'low' : alt < 50 ? 'halfway up' : 'high'
+  return `${height} in the ${COMPASS_WORDS[dirOf(az)]}`
+}
+
+// A spoken summary of the dome: what's above the horizon and where.
+export function describeSky(bodies, constellations) {
+  const list = (items) => items.map((x) => `${x.label}, ${whereIs(x.v)}`).join('; ')
+  const parts = []
+  parts.push(bodies.length ? `Above the horizon: ${list(bodies)}.` : 'No Moon or bright planets are above the horizon.')
+  if (constellations.length) parts.push(`Constellations up: ${list(constellations)}.`)
+  return parts.join(' ')
 }

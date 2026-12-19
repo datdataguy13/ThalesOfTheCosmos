@@ -81,6 +81,17 @@ Made for kids, so it collects nothing: no accounts, ads, analytics or cookies.
 
 The same list is in the app, under "For parents" at the bottom of the page.
 
+## Accessibility
+
+- Checked with [axe](https://github.com/dequelabs/axe-core) in light and dark
+  mode: no violations of WCAG 2.1 AA, including text contrast.
+- The sky dome works from the keyboard (arrow keys to look, + and − to zoom),
+  and screen readers hear what's above the horizon and where to look ("Orion,
+  halfway up in the south-east").
+- Every control has a label, the constellation stories keep keyboard focus
+  inside while open and hand it back when closed, and a clear outline shows
+  where the keyboard is.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 18 or newer.

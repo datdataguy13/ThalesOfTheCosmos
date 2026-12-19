@@ -1,10 +1,28 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import ConstellationCanvas from './ConstellationCanvas.jsx'
 import { altOf } from '../astro.js'
 import { useSpeech } from '../lib/useSpeech.js'
 
 export default function ConstellationModal({ c, sky, cityName, hourLabel, found, onToggleFound, onClose }) {
   const { supported, speaking, speak, stop } = useSpeech()
+  const dialog = useRef(null)
+
+  // Move focus into the story when it opens, keep Tab inside it, and put focus
+  // back on the card that opened it afterwards.
+  useEffect(() => {
+    const opener = document.activeElement
+    dialog.current?.focus()
+    return () => { if (opener && opener.focus) opener.focus() }
+  }, [])
+
+  function keepFocusInside(e) {
+    if (e.key !== 'Tab' || !dialog.current) return
+    const items = [...dialog.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    if (!items.length) return
+    const first = items[0], last = items[items.length - 1]
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+  }
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
@@ -28,15 +46,18 @@ export default function ConstellationModal({ c, sky, cityName, hourLabel, found,
 
   return (
     <div className="backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={c.name}>
+      <div
+        className="modal" onClick={(e) => e.stopPropagation()} onKeyDown={keepFocusInside}
+        role="dialog" aria-modal="true" aria-labelledby="story-title" ref={dialog} tabIndex={-1}
+      >
         <div className="msky">
-          <ConstellationCanvas data={c} ratio={0.42} maxHeight={260} />
+          <ConstellationCanvas data={c} ratio={0.42} maxHeight={260} label={`The star pattern of ${c.name}, drawn as a dot-to-dot picture`} />
           <button className="mclose" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="modal-body">
           <span className="tag">{c.hemi} · best {c.season}</span>
           <div className="modal-titlerow">
-            <h2>{c.name} — {c.title}</h2>
+            <h2 id="story-title">{c.name} — {c.title}</h2>
             {supported && (
               <button className="narrate" onClick={() => (speaking ? stop() : speak(narration))}>
                 {speaking ? '■ Stop' : '▶ Read it to me'}

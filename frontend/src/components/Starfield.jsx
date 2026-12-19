@@ -63,5 +63,5 @@ export default function Starfield() {
 
     return () => { cancelAnimationFrame(raf); ro.disconnect() }
   }, [])
-  return <canvas className="stars" ref={ref} />
+  return <canvas className="stars" ref={ref} aria-hidden="true" />
 }
