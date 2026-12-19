@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   blendCamera, cameraFromDevice, cameraFromLook, fromAltAz, horizonCircle,
-  project, scaleFor, toAltAz, turnCamera,
+  project, scaleFor, toAltAz, toHorizon, turnCamera,
 } from './dome.js'
+import { altOf, computeSky } from '../astro.js'
 
 const near = (a, b, digits = 6) => a.forEach((x, i) => expect(x).toBeCloseTo(b[i], digits))
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -94,5 +95,13 @@ describe('projection', () => {
     expect(h.groundInside === undefined || typeof h.groundInside === 'boolean').toBe(true)
     // the middle of the horizon is below the screen centre when looking up a little
     expect(Math.max(h.a[1], h.b[1])).toBeGreaterThan(300)
+  })
+})
+
+describe('catalogue stars', () => {
+  it("are drawn on today's grid, at the same height altOf gives", () => {
+    const sky = computeSky(new Date(2026, 11, 1), 22, 51.5, -0.13, 0)
+    const v = toHorizon(83, 0, sky.lst, sky.lat, sky.T) // Orion's middle
+    expect(toAltAz(v).alt).toBeCloseTo(altOf(83, 0, sky), 9)
   })
 })

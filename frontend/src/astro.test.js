@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   altaz, altOf, computeSky, dirOf, gmst, jdFromMs, moonPhase, moonPhaseAt,
-  n360, nextMoonPhase, roughTzHours, sunAltitude, sunAt,
+  n360, nextMoonPhase, precess, roughTzHours, sunAltitude, sunAt,
 } from './astro.js'
 
 const HOUR = 3600000
@@ -78,16 +78,41 @@ describe('altaz', () => {
   })
 })
 
+describe('precession (the slow wobble of Earth’s axis)', () => {
+  it("matches Meeus's worked example (θ Persei, J2000 → 13 Nov 2028)", () => {
+    // Example 21.b of Astronomical Algorithms, with the star's own motion
+    // taken out: 2h46m10.342s, +49°20'57.12"
+    const T = (2462088.69 - 2451545) / 36525
+    const p = precess((2 + 44 / 60 + 11.986 / 3600) * 15, 49 + 13 / 60 + 42.48 / 3600, T)
+    expect(Math.abs(p.ra - (2 + 46 / 60 + 10.342 / 3600) * 15)).toBeLessThan(1 / 3600)
+    expect(Math.abs(p.dec - (49 + 20 / 60 + 57.12 / 3600))).toBeLessThan(1 / 3600)
+  })
+
+  it('changes nothing at J2000', () => {
+    const p = precess(123.4, -56.7, 0)
+    expect(p.ra).toBeCloseTo(123.4, 9)
+    expect(p.dec).toBeCloseTo(-56.7, 9)
+  })
+
+  it('carries the planets and the catalogue stars onto the same grid', () => {
+    // Regulus (J2000 152.093°, +11.967°) and the sky snapshot must agree on
+    // its height above the horizon whichever way we work it out.
+    const sky = computeSky(new Date(2026, 11, 1), 3, LONDON.lat, LONDON.lon, 0)
+    const p = precess(152.093, 11.967, sky.T)
+    expect(altOf(152.093, 11.967, sky)).toBeCloseTo(altaz(p.ra, p.dec, sky.lst, sky.lat).alt, 9)
+    expect(Math.abs(p.ra - 152.093)).toBeGreaterThan(0.3) // ~0.35° of drift by 2026
+  })
+})
+
 describe('the Sun', () => {
-  // The engine works in year-2000 star-chart coordinates (the same ones the
-  // star catalogue uses). The equinox has drifted ~0.3° along the sky since
-  // then, which shows up here as a small tilt: less than the Moon's width.
   it('sits on the celestial equator at the March equinox (20 Mar 2024, 03:06 UTC)', () => {
-    expect(Math.abs(sunAt(utc('2024-03-20T03:06:00')).dec)).toBeLessThan(0.2)
+    const sun = sunAt(utc('2024-03-20T03:06:00'))
+    expect(Math.abs(sun.dec)).toBeLessThan(0.01)
+    expect(Math.min(sun.ra, 360 - sun.ra)).toBeLessThan(0.03)
   })
 
   it('reaches 23.44° north at the June solstice (20 Jun 2024, 20:51 UTC)', () => {
-    expect(sunAt(utc('2024-06-20T20:51:00')).dec).toBeCloseTo(23.44, 1)
+    expect(Math.abs(sunAt(utc('2024-06-20T20:51:00')).dec - 23.44)).toBeLessThan(0.01)
   })
 
   it('is about 62° up over London at midsummer noon, and well below the horizon at midnight', () => {

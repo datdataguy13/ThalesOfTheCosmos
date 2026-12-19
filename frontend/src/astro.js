@@ -58,6 +58,40 @@ function toRaDec(v) {
   }
 }
 
+// Precession. Star catalogues and the planet tables above describe the sky on
+// the grid of 1 Jan 2000, but Earth's axis slowly wobbles, so the grid itself
+// creeps ~50 arcseconds a year (about 0.35° by 2026). Sidereal time is for
+// today, so everything is moved onto today's grid before working out where to
+// look. The Moon series already gives today's grid. (Meeus, Astronomical
+// Algorithms, ch. 21.) T is Julian centuries since J2000.
+let lastT = NaN, lastP = null
+function precessionMatrix(T) {
+  if (T === lastT) return lastP
+  const as = DEG / 3600
+  const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * as
+  const z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ** 3) * as
+  const theta = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ** 3) * as
+  const cz = Math.cos(zeta), sz = Math.sin(zeta), cZ = Math.cos(z), sZ = Math.sin(z), ct = Math.cos(theta), st = Math.sin(theta)
+  lastT = T
+  lastP = [
+    [cz * cZ * ct - sz * sZ, -sz * cZ * ct - cz * sZ, -cZ * st],
+    [cz * sZ * ct + sz * cZ, -sz * sZ * ct + cz * cZ, -sZ * st],
+    [cz * st, -sz * st, ct],
+  ]
+  return lastP
+}
+
+function precessVec(v, T) {
+  const P = precessionMatrix(T)
+  return [0, 1, 2].map((i) => P[i][0] * v[0] + P[i][1] * v[1] + P[i][2] * v[2])
+}
+
+// A catalogue (J2000) RA/Dec on the grid of a moment T.
+export function precess(ra, dec, T) {
+  const r = ra * DEG, d = dec * DEG
+  return toRaDec(precessVec([Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d)], T))
+}
+
 // altitude / azimuth from RA/Dec (deg), local sidereal time (deg), latitude (deg)
 export function altaz(ra, dec, lst, lat) {
   const H = (lst - ra) * DEG, d = dec * DEG, p = lat * DEG
@@ -132,9 +166,10 @@ function sunGeoAt(T) {
   return [-earth[0], -earth[1], -earth[2]]
 }
 
-// The Sun's RA/Dec (degrees) at an instant given in epoch milliseconds.
+// The Sun's RA/Dec (degrees, today's grid) at an instant in epoch milliseconds.
 export function sunAt(ms) {
-  return toRaDec(eclToEq(sunGeoAt(centuries(ms))))
+  const T = centuries(ms)
+  return toRaDec(precessVec(eclToEq(sunGeoAt(T)), T))
 }
 
 // How high the Sun is (degrees) for an observer; below -6 means properly dark.
@@ -186,7 +221,7 @@ export function computeSky(dateObj, hourLocal, lat, lon, tzHours) {
   const lst = n360(gmst(JD) + lon)
   const earth = helio('Earth', T)
   const sunGeo = [-earth[0], -earth[1], -earth[2]]
-  const sun = toRaDec(eclToEq(sunGeo))
+  const sun = toRaDec(precessVec(eclToEq(sunGeo), T))
   const sunAA = altaz(sun.ra, sun.dec, lst, lat)
   const dark = sunAA.alt < -6 // civil twilight or darker
 
@@ -194,7 +229,7 @@ export function computeSky(dateObj, hourLocal, lat, lon, tzHours) {
   for (const p of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus']) {
     const h = helio(p, T)
     const geo = [h[0] - earth[0], h[1] - earth[1], h[2] - earth[2]]
-    const rd = toRaDec(eclToEq(geo))
+    const rd = toRaDec(precessVec(eclToEq(geo), T))
     const aa = altaz(rd.ra, rd.dec, lst, lat)
     const dot = (geo[0] * sunGeo[0] + geo[1] * sunGeo[1] + geo[2] * sunGeo[2])
       / (Math.hypot(...geo) * Math.hypot(...sunGeo))
@@ -208,14 +243,16 @@ export function computeSky(dateObj, hourLocal, lat, lon, tzHours) {
   const phase = moonPhase(mrd.eclLon, sunEclLon)
 
   return {
-    ms, JD, lst, lat, lon, tz, dark,
+    ms, JD, T, lst, lat, lon, tz, dark,
     sun: { ...sun, ...sunAA },
     planets,
     moon: { ...phase, ra: mrd.ra, dec: mrd.dec, alt: maa.alt, az: maa.az, dir: dirOf(maa.az) },
   }
 }
 
-// Altitude of a fixed sky point (a constellation's center) for this sky snapshot.
+// Altitude of a fixed sky point (a constellation's center, catalogue J2000
+// coordinates) for this sky snapshot.
 export function altOf(ra, dec, sky) {
-  return altaz(ra, dec, sky.lst, sky.lat).alt
+  const p = precess(ra, dec, sky.T)
+  return altaz(p.ra, p.dec, sky.lst, sky.lat).alt
 }

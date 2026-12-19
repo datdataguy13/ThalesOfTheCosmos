@@ -6,11 +6,14 @@
 // which way you're looking. Dragging with a cursor builds the camera from a
 // compass direction and a height; on a phone it comes from the motion sensors.
 
-import { altaz, DEG, RAD, n360 } from '../astro.js'
+import { altaz, precess, DEG, RAD, n360 } from '../astro.js'
 
-// Direction of a sky position (RA/Dec, degrees) for a place and moment.
-export function toHorizon(ra, dec, lst, lat) {
-  const { alt, az } = altaz(ra, dec, lst, lat)
+// Direction of a catalogue sky position (J2000 RA/Dec, degrees) for a place
+// and moment. T (Julian centuries since 2000, from computeSky) moves it onto
+// today's grid first, so stars line up with the Moon and planets.
+export function toHorizon(ra, dec, lst, lat, T = 0) {
+  const p = T ? precess(ra, dec, T) : { ra, dec }
+  const { alt, az } = altaz(p.ra, p.dec, lst, lat)
   return fromAltAz(alt, az)
 }
 
