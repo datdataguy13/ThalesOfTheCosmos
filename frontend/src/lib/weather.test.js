@@ -59,6 +59,12 @@ describe('getWeather', () => {
     expect(fetch.mock.calls[0][0]).toMatch(/latitude=51\.5&longitude=-0\.1/)
   })
 
+  it('only shares the place rounded to about a kilometre', async () => {
+    answer(current(0, 0))
+    await getWeather(51.507412, -0.127758)
+    expect(fetch.mock.calls[0][0]).toMatch(/latitude=51\.51&longitude=-0\.13&/)
+  })
+
   it('gives a friendly error when the service is down', async () => {
     answer({}, false)
     await expect(getWeather(0, 0)).rejects.toThrow('Weather service is unavailable right now.')

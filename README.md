@@ -61,6 +61,26 @@ an iPhone or iPad the home-screen app keeps its own copy, separate from Safari,
 so badges ticked in Safari before installing won't carry over. Updates arrive
 on their own the next time the app is opened with a signal.
 
+## Privacy
+
+Made for kids, so it collects nothing: no accounts, ads, analytics or cookies.
+
+- **Kept on the device only:** badges and ticks, the last place, the
+  night-vision setting and a copy of the Space Station's orbit. The badges panel
+  can **save a copy** to a file and **bring it back** — worth doing, because
+  Safari deletes a website's saved data after 7 days without a visit (unless the
+  app is on the Home Screen). The app also asks the browser to keep its storage
+  once something has been ticked.
+- **Sent out:** the place being viewed, **rounded to about a kilometre**, to
+  [Open-Meteo](https://open-meteo.com) for the weather and to
+  [BigDataCloud](https://www.bigdatacloud.com) for the town's name; city
+  searches to Open-Meteo; and a plain request for the Space Station's orbit to
+  CelesTrak. The exact position never leaves the device.
+- **Nothing to Google:** fonts are bundled with the app, and read-aloud uses a
+  voice built into the device rather than an online one.
+
+The same list is in the app, under "For parents" at the bottom of the page.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 18 or newer.

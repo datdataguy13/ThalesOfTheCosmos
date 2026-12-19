@@ -1,11 +1,13 @@
 import { useState, useCallback, useMemo } from 'react'
 import { load, save } from './storage.js'
+import { hasUnsavedTicks, mergeFound } from './badgeBackup.js'
 
 // The stargazer's log: a checklist of things a child has really seen, saved on
 // this device only. Each entry is an id such as "moon", "planet:Saturn",
 // "con:Orion", "iss", "meteor" or "drawn:Orion" (from the drawing game).
 
 const KEY = 'cosmos.log'
+const SAVED_KEY = 'cosmos.log-saved' // when a copy was last saved to a file
 
 const count = (found, prefix) => Object.keys(found).filter((id) => id.startsWith(prefix)).length
 
@@ -24,8 +26,23 @@ export const BADGES = [
     progress: (f) => (f.moon ? 1 : 0) + Math.min(4, count(f, 'planet:')) + Math.min(12, count(f, 'con:')) },
 ]
 
+// Ask the browser not to clear the log when it tidies up storage. Done after
+// the first tick (not on page load), because some browsers ask the user and
+// that only makes sense once there's something worth keeping.
+let askedToKeep = false
+function askToKeepStorage() {
+  if (askedToKeep) return
+  askedToKeep = true
+  try {
+    navigator.storage?.persist?.().catch(() => {})
+  } catch {
+    // not supported — the saved copy is the backstop
+  }
+}
+
 export function useStargazerLog() {
   const [found, setFound] = useState(() => load(KEY, {}))
+  const [savedAt, setSavedAt] = useState(() => load(SAVED_KEY, null))
 
   const update = useCallback((change) => {
     setFound((prev) => {
@@ -33,7 +50,20 @@ export function useStargazerLog() {
       save(KEY, next)
       return next
     })
+    askToKeepStorage()
   }, [])
+
+  // A copy has just been saved to a file.
+  const markSaved = useCallback((when = Date.now()) => {
+    setSavedAt(when)
+    save(SAVED_KEY, when)
+  }, [])
+
+  // Bring back a saved copy, keeping anything ticked here since.
+  const restore = useCallback((backup) => {
+    update((prev) => mergeFound(prev, backup.found))
+    if (backup.savedAt && (!savedAt || backup.savedAt > savedAt)) markSaved(backup.savedAt)
+  }, [update, markSaved, savedAt])
 
   const toggle = useCallback((id) => update((prev) => {
     const next = { ...prev }
@@ -49,5 +79,7 @@ export function useStargazerLog() {
     return { ...b, have, earned: have >= b.goal }
   }), [found])
 
-  return { found, toggle, mark, badges }
+  const unsaved = hasUnsavedTicks(found, savedAt)
+
+  return { found, toggle, mark, badges, savedAt, unsaved, markSaved, restore }
 }

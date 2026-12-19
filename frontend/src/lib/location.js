@@ -35,10 +35,15 @@ function pickTown(d) {
   return d.locality || d.city || d.principalSubdivision || ''
 }
 
+// Your exact position stays on this device. Services that only need to know
+// roughly where you are (the weather, the name of your town) get it rounded
+// to 2 decimal places — about a kilometre — so they never learn which house.
+export const roundForSharing = (deg) => Math.round(deg * 100) / 100
+
 // Reverse geocode with the free, key-less BigDataCloud endpoint (CORS-enabled).
 export async function placeNameFor(lat, lon) {
   try {
-    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${roundForSharing(lat)}&longitude=${roundForSharing(lon)}&localityLanguage=en`
     const r = await fetch(url)
     if (!r.ok) throw new Error('bad response')
     const d = await r.json()

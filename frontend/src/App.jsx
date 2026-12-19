@@ -470,11 +470,33 @@ export default function App() {
             <h2>My stargazer badges</h2>
             <p>Tick off what you've really seen outside and collect them all.</p>
           </div>
-          <StargazerLog found={log.found} toggle={log.toggle} badges={log.badges} planets={PLANETS} constellations={CONSTELLATIONS} />
+          <StargazerLog
+            found={log.found} toggle={log.toggle} badges={log.badges} planets={PLANETS} constellations={CONSTELLATIONS}
+            savedAt={log.savedAt} unsaved={log.unsaved} markSaved={log.markSaved} restore={log.restore}
+          />
         </section>
 
         <footer>
           <p><b>Thales of the Cosmos</b> is a learning tool. The Moon phase and planet positions are calculated from real astronomy for the night you pick, using your location and live weather; the sky dome uses real star positions, while the constellation cards are drawn to help you recognise each shape, not to exact scale.</p>
+          <details className="privacy">
+            <summary>For parents: what this app keeps and what it sends</summary>
+            <p>No accounts, no ads, no tracking, no cookies. Nothing is collected about your child.</p>
+            <h4>Kept on this device only</h4>
+            <ul>
+              <li>The badges and "I saw it!" ticks, the last place you looked at, and the night-vision setting.</li>
+              <li>A copy of the Space Station's orbit, so flyover times work offline.</li>
+              <li>"Save a copy" makes a file of the badges; it goes wherever you choose to put it and nowhere else.</li>
+            </ul>
+            <h4>Sent over the internet, and to whom</h4>
+            <ul>
+              <li><b>Weather and the week's forecast</b> → <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a>: the place you're looking at, rounded to about a kilometre.</li>
+              <li><b>Your town's name</b>, after "Use my location" → <a href="https://www.bigdatacloud.com" target="_blank" rel="noreferrer">BigDataCloud</a>: your position, rounded to about a kilometre. Your exact position never leaves the device; all the astronomy is worked out here.</li>
+              <li><b>City search</b> → Open-Meteo: the words typed into the search box.</li>
+              <li><b>Space Station flyovers</b> → <a href="https://celestrak.org" target="_blank" rel="noreferrer">CelesTrak</a> (or wheretheiss.at if it's down): a request for the station's orbit, which says nothing about you.</li>
+              <li><b>The app itself</b> is served by GitHub Pages.</li>
+            </ul>
+            <p>Like any website, each of these services can see the device's internet (IP) address when it's asked for something. Fonts are part of the app, and stories are read aloud with a voice built into the device (on the rare device without an English voice of its own, the browser's online voice is used instead). "Ask the sky" works entirely on the device.</p>
+          </details>
           <p className="note">Named after Thales of Miletus, one of the first people to study the stars with reason instead of myth — around 2,600 years ago.</p>
         </footer>
       </main>

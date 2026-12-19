@@ -1,6 +1,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
+// Fonts are bundled with the app rather than loaded from Google Fonts, so
+// opening the app doesn't tell Google who's visiting (and works offline).
+import '@fontsource-variable/fraunces/opsz.css'
+import '@fontsource-variable/nunito/index.css'
+import '@fontsource/dm-mono/400.css'
+import '@fontsource/dm-mono/500.css'
 import './styles.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(

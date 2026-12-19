@@ -1,24 +1,22 @@
 // Service worker — lets the app open with no internet (in the garden, at a
 // campsite) once it has been visited online.
 //
-// What it keeps: the app itself (page, scripts, styles, icons) and its fonts.
+// What it keeps: the app itself (page, scripts, styles, fonts, icons).
 // What it never keeps: live data — weather, place names and the Space Station's
 // orbit always come fresh from the network, and the app copes without them.
 
-const CACHE = 'cosmos-shell-v2'
+const CACHE = 'cosmos-shell-v3'
 const BASE = self.registration.scope // e.g. https://example.github.io/ThalesOfTheCosmos/
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com']
 
 const isOurs = (url) => url.origin === self.location.origin && url.href.startsWith(BASE)
-const isFont = (url) => FONT_HOSTS.includes(url.host)
 
-// The files the page asks for directly (scripts, styles, icons, font sheet).
+// The files the page asks for directly (scripts, styles, icons).
 function filesNamedIn(html) {
   const out = new Set()
   for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     try {
       const url = new URL(m[1], BASE)
-      if (isOurs(url) || isFont(url)) out.add(url.href)
+      if (isOurs(url)) out.add(url.href)
     } catch {
       // not a URL we can use
     }
@@ -58,7 +56,7 @@ self.addEventListener('activate', (event) => {
 })
 
 // The page tells us which files it has already loaded (lazy-loaded scripts and
-// the font files themselves), so the very first visit is enough to go offline.
+// the font files), so the very first visit is enough to go offline.
 self.addEventListener('message', (event) => {
   const data = event.data
   if (!data || data.type !== 'keep' || !Array.isArray(data.urls)) return
@@ -67,7 +65,7 @@ self.addEventListener('message', (event) => {
     for (const raw of data.urls) {
       try {
         const url = new URL(raw)
-        if (!(isOurs(url) || isFont(url)) || url.href === BASE) continue
+        if (!isOurs(url) || url.href === BASE) continue
         if (!(await cache.match(url.href))) await cache.add(url.href)
       } catch {
         // skip anything that can't be fetched
@@ -89,7 +87,7 @@ async function pageFirstFromNetwork(request) {
   }
 }
 
-// App files and fonts: the saved copy if we have one, else fetch and save.
+// App files: the saved copy if we have one, else fetch and save.
 async function savedFirst(request, refresh) {
   const cache = await caches.open(CACHE)
   const saved = await cache.match(request)
@@ -110,7 +108,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
   const url = new URL(request.url)
-  if (!isOurs(url) && !isFont(url)) return // live data goes straight to the network
+  if (!isOurs(url)) return // live data goes straight to the network
   if (request.mode === 'navigate') {
     event.respondWith(pageFirstFromNetwork(request))
     return
