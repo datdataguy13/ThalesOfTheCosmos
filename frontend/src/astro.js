@@ -252,7 +252,10 @@ export function computeSky(dateObj, hourLocal, lat, lon, tzHours) {
 
 // Altitude of a fixed sky point (a constellation's center, catalogue J2000
 // coordinates) for this sky snapshot.
-export function altOf(ra, dec, sky) {
+// Where a catalogue (J2000) position is in this sky: { alt, az }.
+export function altAzOf(ra, dec, sky) {
   const p = precess(ra, dec, sky.T)
-  return altaz(p.ra, p.dec, sky.lst, sky.lat).alt
+  return altaz(p.ra, p.dec, sky.lst, sky.lat)
 }
+
+export const altOf = (ra, dec, sky) => altAzOf(ra, dec, sky).alt
