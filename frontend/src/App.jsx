@@ -18,6 +18,7 @@ import ConstellationGame from './components/ConstellationGame.jsx'
 import StargazerLog from './components/StargazerLog.jsx'
 import { useStargazerLog } from './lib/useStargazerLog.js'
 import { useInstall } from './lib/install.js'
+import { riseKind, seenUpsideDown } from './lib/figure.js'
 import { load, save } from './lib/storage.js'
 import { toISO, fromISO, tzOffsetHours } from './lib/time.js'
 
@@ -431,12 +432,15 @@ export default function App() {
             <p>Tap any card to see how to find it, hear the ancient story, and check if it's up tonight.</p>
           </div>
           <div className="cgrid">
-            {CONSTELLATIONS.map((c, i) => {
-              const alt = altOf(c.ra, c.dec, sky)
-              const vis = alt > 12 ? ['hi', 'High & easy'] : alt > 0 ? ['lo', 'Low on horizon'] : ['no', 'Not up tonight']
+            {/* highest in tonight's sky first; ones that never rise from here go last */}
+            {CONSTELLATIONS
+              .map((c, i) => ({ c, i, alt: altOf(c.ra, c.dec, sky), rise: riseKind(c.dec, place.lat) }))
+              .sort((a, b) => (a.rise === 'never') - (b.rise === 'never') || b.alt - a.alt)
+              .map(({ c, i, alt, rise }) => {
+              const vis = rise === 'never' ? ['no', 'Never rises here'] : alt > 12 ? ['hi', 'High & easy'] : alt > 0 ? ['lo', 'Low on horizon'] : ['no', 'Not up tonight']
               return (
                 <button className="ccard" key={c.name} onClick={() => setOpen(i)}>
-                  <div className="sky"><ConstellationCanvas data={c} ratio={0.6} maxHeight={170} /></div>
+                  <div className="sky"><ConstellationCanvas data={c} ratio={0.6} maxHeight={170} upsideDown={seenUpsideDown(c.dec, place.lat)} /></div>
                   <div className="meta">
                     <h3>{c.name} <span className="ctitle">· {c.title}</span></h3>
                     <div className="row">
@@ -458,7 +462,7 @@ export default function App() {
             <p>Can you draw each constellation from memory? Join the stars to find out.</p>
           </div>
           <ConstellationGame
-            constellations={CONSTELLATIONS} drawn={drawn}
+            constellations={CONSTELLATIONS} drawn={drawn} lat={place.lat}
             onSolved={(name) => log.mark('drawn:' + name)} onStory={setOpen}
           />
         </section>
@@ -477,7 +481,7 @@ export default function App() {
         </section>
 
         <footer>
-          <p><b>Thales of the Cosmos</b> is a learning tool. The Moon phase and planet positions are calculated from real astronomy for the night you pick, using your location and live weather; the sky dome uses real star positions, while the constellation cards are drawn to help you recognise each shape, not to exact scale.</p>
+          <p><b>Thales of the Cosmos</b> is a learning tool. The Moon phase and planet positions are calculated from real astronomy for the night you pick, using your location and live weather; the sky dome and the constellation cards use real star positions, with the cards showing just the brighter stars so each shape is easy to learn.</p>
           <details className="privacy">
             <summary>For parents: what this app keeps and what it sends</summary>
             <p>No accounts, no ads, no tracking, no cookies. Nothing is collected about your child.</p>
@@ -503,7 +507,7 @@ export default function App() {
 
       {open != null && (
         <ConstellationModal
-          c={CONSTELLATIONS[open]} sky={sky} cityName={place.name} hourLabel={hourLabel}
+          c={CONSTELLATIONS[open]} sky={sky} cityName={place.name} hourLabel={hourLabel} lat={place.lat}
           found={!!log.found['con:' + CONSTELLATIONS[open].name]}
           onToggleFound={() => log.toggle('con:' + CONSTELLATIONS[open].name)}
           onClose={closeModal}

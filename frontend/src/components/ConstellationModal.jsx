@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import ConstellationCanvas from './ConstellationCanvas.jsx'
 import { altOf } from '../astro.js'
 import { useSpeech } from '../lib/useSpeech.js'
+import { riseKind, seenUpsideDown } from '../lib/figure.js'
 
-export default function ConstellationModal({ c, sky, cityName, hourLabel, found, onToggleFound, onClose }) {
+export default function ConstellationModal({ c, sky, cityName, hourLabel, lat, found, onToggleFound, onClose }) {
   const { supported, speaking, speak, stop } = useSpeech()
   const dialog = useRef(null)
 
@@ -36,11 +37,15 @@ export default function ConstellationModal({ c, sky, cityName, hourLabel, found,
   }, [onClose, stop])
 
   const alt = altOf(c.ra, c.dec, sky)
-  const vis = alt > 12
-    ? ['hi', 'High in the sky — easy to find now']
-    : alt > 0
-      ? ['lo', 'Low on the horizon right now']
-      : ['no', 'Below the horizon at this time']
+  const rise = riseKind(c.dec, lat)
+  const upsideDown = seenUpsideDown(c.dec, lat)
+  const vis = rise === 'never'
+    ? ['no', `Never rises above the horizon from ${cityName} — you'd have to travel ${lat >= 0 ? 'south' : 'north'} to see it`]
+    : alt > 12
+      ? ['hi', 'High in the sky — easy to find now']
+      : alt > 0
+        ? ['lo', 'Low on the horizon right now']
+        : ['no', 'Below the horizon at this time']
 
   const narration = `${c.name}. ${c.title}. ${c.story.join(' ')} How to find it. ${c.find} Did you know? ${c.fact}`
 
@@ -51,7 +56,10 @@ export default function ConstellationModal({ c, sky, cityName, hourLabel, found,
         role="dialog" aria-modal="true" aria-labelledby="story-title" ref={dialog} tabIndex={-1}
       >
         <div className="msky">
-          <ConstellationCanvas data={c} ratio={0.42} maxHeight={260} label={`The star pattern of ${c.name}, drawn as a dot-to-dot picture`} />
+          <ConstellationCanvas
+            data={c} ratio={0.42} maxHeight={260} upsideDown={upsideDown}
+            label={`The star pattern of ${c.name}, drawn as a dot-to-dot picture${upsideDown ? ', the way it looks from the southern hemisphere' : ''}`}
+          />
           <button className="mclose" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="modal-body">
@@ -69,6 +77,9 @@ export default function ConstellationModal({ c, sky, cityName, hourLabel, found,
             <span className="chip">Height now: <b>{Math.round(alt)}°</b></span>
             <span className="chip">From <b>{cityName}</b> at {hourLabel}</span>
           </div>
+          {upsideDown && (
+            <p className="flipnote">🙃 The picture is turned the way {c.name} looks from {cityName} — upside down compared with most star maps, which are drawn for the northern half of the world.</p>
+          )}
           {onToggleFound && (
             <button className={'tick foundbtn' + (found ? ' on' : '')} onClick={onToggleFound} aria-pressed={!!found}>
               <span className="box" aria-hidden="true">{found ? '✓' : ''}</span>{found ? 'In my stargazer log' : 'I found it in the sky!'}

@@ -12,11 +12,6 @@ import { drawMoon } from './Moon.jsx'
 // the sky" makes the picture follow the phone like a window.
 
 // our story constellations -> their id in the star data
-const STORY_IDS = {
-  Orion: 'Ori', 'Ursa Major': 'UMa', Cassiopeia: 'Cas', Leo: 'Leo', Taurus: 'Tau', Gemini: 'Gem',
-  Scorpius: 'Sco', Sagittarius: 'Sgr', Cygnus: 'Cyg', Lyra: 'Lyr', Aquila: 'Aql', 'Boötes': 'Boo',
-  Pegasus: 'Peg', Andromeda: 'And', 'Canis Major': 'CMa', Crux: 'Cru',
-}
 const STAR_COLOURS = ['#a9c1ff', '#cfdcff', '#ffffff', '#ffeccb', '#ffc79c']
 const COMPASS = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]]
 // faintest stars shown for each kind of sky
@@ -37,7 +32,7 @@ function buildScene(sky, planets, stories, southern) {
     stars[i * 3] = v[0]; stars[i * 3 + 1] = v[1]; stars[i * 3 + 2] = v[2]
   }
 
-  const storyOf = Object.fromEntries(stories.map((s, i) => [STORY_IDS[s.name], i]))
+  const storyOf = Object.fromEntries(stories.map((s, i) => [s.id, i]))
   const constellations = Object.entries(SKY.constellations).map(([id, c]) => {
     const paths = c.lines.map((path) => path.map(([ra, dec]) => at(ra, dec)))
     // label sits at the middle of the pattern
