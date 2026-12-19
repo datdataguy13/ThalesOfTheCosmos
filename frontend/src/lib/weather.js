@@ -3,6 +3,8 @@
 // app already understands: 'clear' | 'some' | 'cloudy'. The same request also
 // brings back the week's cloud forecast and the place's time zone.
 
+import { roundForSharing } from './location.js'
+
 const WMO = {
   0: 'Clear sky', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast',
   45: 'Foggy', 48: 'Freezing fog',
@@ -43,7 +45,7 @@ function nightsFrom(hourly) {
 }
 
 export async function getWeather(lat, lon) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${roundForSharing(lat)}&longitude=${roundForSharing(lon)}`
     + `&current=temperature_2m,cloud_cover,weather_code,is_day`
     + `&hourly=cloud_cover&forecast_days=7&timezone=auto`
   const r = await fetch(url)

@@ -11,8 +11,8 @@
   --shadow:0 18px 50px -24px rgba(0,0,0,.7);
   --sky-0:#05081a; --sky-1:#0c1330;
   --r:18px;
-  --ff-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --ff-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ff-display:"Fraunces Variable",Georgia,"Times New Roman",serif;
+  --ff-body:"Nunito Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ff-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   color-scheme:dark;
 }
@@ -444,6 +444,19 @@ section { margin-top:40px; }
 .badgecard.earned .bcount { color:var(--gold); }
 .logsum { color:var(--muted); margin:14px 0 4px; }
 .tickgroup { margin-top:14px; }
+.savecopy { margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; }
+.savecopy.nudge { border-color:var(--gold); background:rgba(255,210,113,.08); }
+.savecopy p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; }
+.savecopy.nudge p b { color:var(--fg); }
+.savebtns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.savebtn {
+  background:var(--gold); color:#1a1405; border:1px solid var(--gold); border-radius:12px; padding:9px 14px;
+  font-family:var(--ff-body); font-weight:800; font-size:.9rem; cursor:pointer;
+}
+.savebtn.ghost { background:transparent; color:var(--fg); border-color:var(--faint); font-weight:700; }
+.savebtn:hover { filter:brightness(1.05); }
+.savemsg { margin-top:10px !important; color:var(--green) !important; font-weight:700; }
+.savemsg.bad { color:var(--red) !important; }
 .tickgroup .k { font-family:var(--ff-mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); font-weight:500; margin-bottom:8px; }
 .ticks { display:flex; flex-wrap:wrap; gap:8px; }
 
@@ -460,3 +473,11 @@ footer { margin-top:50px; padding-block:24px 10px; border-top:1px solid var(--li
   .nights { display:flex; overflow-x:auto; padding:12px 2px 6px; margin-top:-12px; scroll-snap-type:x proximity; }
   .night { flex:0 0 104px; scroll-snap-align:start; }
 }
+
+/* "For parents" privacy notes in the footer */
+.privacy { margin-top:14px; border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+.privacy summary { cursor:pointer; font-weight:700; color:var(--fg); }
+.privacy h4 { margin:14px 0 4px; font-size:.9rem; color:var(--fg); }
+.privacy p, .privacy li { color:var(--muted); font-size:.88rem; line-height:1.5; }
+.privacy ul { margin:4px 0; padding-left:20px; }
+.privacy a { color:var(--blue); }
