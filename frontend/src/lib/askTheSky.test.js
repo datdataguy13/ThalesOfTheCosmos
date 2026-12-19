@@ -31,8 +31,26 @@ describe('constellations', () => {
     expect(ask(q).startsWith(name + ' (')).toBe(true)
   })
 
+  it('says when a constellation never rises from here', () => {
+    expect(ask('Where is the Southern Cross?')).toMatch(/never rises above the horizon from London, so you'd have to travel south/)
+  })
+
   it('says whether the constellation is up right now', () => {
-    expect(ask('Where is the Southern Cross?')).toMatch(/below the horizon from London/)
+    // 9 pm in December from London: Orion is up, Scorpius has set
+    expect(ask('Tell me about Orion')).toMatch(/(high in your sky|low on your horizon)/)
+    expect(ask('Tell me about Scorpius')).toMatch(/below the horizon from London at 9 PM/)
+  })
+
+  it.each([
+    ['Tell me about the centaur', 'Centaurus'],
+    ['Where is the Little Dipper?', 'Ursa Minor'],
+    ['tell me about the peacock', 'Pavo'],
+    ['Where is the Southern Triangle?', 'Triangulum Australe'],
+    ['Who was Perseus?', 'Perseus'],
+    ['Tell me about Hercules', 'Hercules'],
+    ['Tell me about the keel', 'Carina'],
+  ])('knows the new constellations: "%s" → %s', (q, name) => {
+    expect(ask(q).startsWith(name + ' (')).toBe(true)
   })
 
   it.each([

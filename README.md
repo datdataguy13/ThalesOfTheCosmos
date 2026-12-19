@@ -19,8 +19,11 @@ reason instead of myth, around 2,600 years ago.
   the next full/new moon. Flips automatically for the southern hemisphere.
 - 🪐 **Planets tonight** — real positions from orbital elements tell you which of
   Mercury→Uranus are above the horizon, where to look, and what you'd see in a scope.
-- ⭐ **16 constellations** — each with a drawn star pattern, a kid-level myth you can
-  have **read aloud**, how to find it, and whether it's up right now.
+- ⭐ **23 constellations, north and south** — each with its star pattern drawn from
+  the real stars, a kid-level myth you can have **read aloud**, how to find it,
+  and whether it's up right now. The cards put tonight's best first, say which
+  ones never rise where you are, and turn the pictures upside down when that's
+  how they look from your side of the equator.
 - 💬 **Ask the sky** — an offline, kid-safe Q&A engine that uses tonight's real sky data.
 - 📍 **Your location** — uses the browser's geolocation (or search any city).
 - ☁️ **Live weather** — pulled from the free Open-Meteo API to judge the stargazing.
@@ -148,7 +151,10 @@ live site.
   (`frontend/public/sw.js`) that only runs in the built app, not in `npm run dev`.
 - Geolocation and the Web Speech API (read-aloud) require a **secure context** —
   `localhost` during development, or an `https://` URL when you deploy.
-- The star patterns are drawn to be recognisable, not to exact scale.
+- The constellation pictures are simplified stick figures (just the brighter
+  stars), but every star is in its true place: each is stored as its real sky
+  position and checked against the star catalogue by the tests
+  (`src/data/constellations.test.js`).
 - The app icon's master drawing is `frontend/public/icon.svg` (and
   `icon-maskable.svg`, the same art shrunk for Android's round icons). After
   editing them, run `npm run icons` in `frontend/` to remake the PNGs, then bump

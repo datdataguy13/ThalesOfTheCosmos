@@ -3,6 +3,8 @@
 // LIVE sky snapshot (so "can I see Saturn tonight?" gives a real answer for the
 // chosen place and time). No network, no AI service, nothing leaves the device.
 
+import { riseKind } from './figure.js'
+
 const PLANET_NAMES = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus']
 
 export const SUGGESTIONS = [
@@ -199,7 +201,9 @@ export function askTheSky(question, ctx) {
   const c = findConstellation(q, ctx.constellations)
   if (c && /(tell|about|story|myth|find|where|see|what is|who)/.test(q)) {
     const alt = ctx.altOf(c.ra, c.dec, ctx.sky)
-    const where = alt > 12 ? `Good news — it's high in your sky right now, so it's easy to find tonight.`
+    const never = riseKind(c.dec, ctx.sky.lat) === 'never'
+    const where = never ? `It never rises above the horizon from ${ctx.cityName}, so you'd have to travel ${ctx.sky.lat >= 0 ? 'south' : 'north'} to see it.`
+      : alt > 12 ? `Good news — it's high in your sky right now, so it's easy to find tonight.`
       : alt > 0 ? `It's low on your horizon right now, so look for a clear view in that direction.`
       : `It's below the horizon from ${ctx.cityName} at ${ctx.hourLabel} tonight, but its best season is ${c.season}.`
     return `${c.name} (${c.title}). ${c.story[0]} ${c.find} ${where}`

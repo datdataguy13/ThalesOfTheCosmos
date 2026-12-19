@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { layoutFigure, seenUpsideDown } from '../lib/figure.js'
 
 // Connect-the-stars: the stars of a constellation are shown without their
 // lines. Tap one star, then another, to draw a line between them. Lines that
@@ -17,7 +18,7 @@ const DUST = Array.from({ length: 46 }, (_, i) => ({
   o: 0.2 + ((i * 17) % 10) / 25,
 }))
 
-export default function ConstellationGame({ constellations, drawn, onSolved, onStory }) {
+export default function ConstellationGame({ constellations, drawn, onSolved, onStory, lat = 45 }) {
   const [idx, setIdx] = useState(0)
   const [made, setMade] = useState(() => new Set())
   const [pick, setPick] = useState(null)
@@ -26,7 +27,9 @@ export default function ConstellationGame({ constellations, drawn, onSolved, onS
   const [hint, setHint] = useState(null)
   const timers = useRef([])
 
-  const c = constellations[idx]
+  const raw = constellations[idx]
+  // the real shape, turned the way it looks from where you are
+  const c = useMemo(() => ({ ...raw, stars: layoutFigure(raw.stars, H / W, seenUpsideDown(raw.dec, lat)) }), [raw, lat])
   const wanted = c.links.map(([a, b]) => keyOf(a, b))
   const solved = made.size === wanted.length
 

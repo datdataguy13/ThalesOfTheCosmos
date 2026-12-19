@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react'
+import { layoutFigure } from '../lib/figure.js'
 
 function draw(canvas, data, w, h) {
   const dpr = window.devicePixelRatio || 1
@@ -57,8 +58,9 @@ function draw(canvas, data, w, h) {
 
 // Fills its parent's width; height set by the `ratio` (height = width * ratio).
 // `label` describes the drawing for screen readers; leave it out where the
-// constellation's name is already written beside it.
-export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320, label }) {
+// constellation's name is already written beside it. `upsideDown` turns it
+// the way it looks from the southern hemisphere.
+export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320, label, upsideDown = false }) {
   const ref = useRef(null)
   const wrapRef = useRef(null)
   useEffect(() => {
@@ -68,13 +70,13 @@ export default function ConstellationCanvas({ data, ratio = 0.6, maxHeight = 320
     function render() {
       const w = wrap.clientWidth
       const h = Math.min(w * ratio, maxHeight)
-      draw(cv, data, w, h)
+      draw(cv, { links: data.links, stars: layoutFigure(data.stars, h / w, upsideDown) }, w, h)
     }
     render()
     const ro = new ResizeObserver(render)
     ro.observe(wrap)
     return () => ro.disconnect()
-  }, [data, ratio, maxHeight])
+  }, [data, ratio, maxHeight, upsideDown])
   return (
     <div ref={wrapRef} className="cc-wrap">
       <canvas ref={ref} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} />
