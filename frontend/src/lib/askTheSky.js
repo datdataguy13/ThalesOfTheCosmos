@@ -4,6 +4,8 @@
 // chosen place and time). No network, no AI service, nothing leaves the device.
 
 import { riseKind } from './figure.js'
+import { findWonder, wonderStatus } from './wonders.js'
+import { WONDERS } from '../data/wonders.js'
 
 const PLANET_NAMES = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus']
 
@@ -16,6 +18,7 @@ export const SUGGESTIONS = [
   'How far away is the Moon?',
   'What is the Milky Way?',
   'Why is Mars red?',
+  'What are the Seven Sisters?',
 ]
 
 function planetStatus(key, sky) {
@@ -156,6 +159,16 @@ const RULES = [
     answer: () => `The Milky Way is our home galaxy — a giant spinning city of over 100 billion stars, and our Sun is just one of them. On a dark night far from city lights, you can see it as a hazy glowing band across the sky: that's the light of countless stars too far away to see one by one.`,
   },
   {
+    test: (q) => /(see|spot|find|look at|visible).*(galax|nebula|cluster)|(galax|nebula|cluster).*(tonight|see|visible)/.test(q),
+    answer: (q, ctx) => {
+      const up = WONDERS.map((w) => ({ w, s: wonderStatus(w, ctx.sky, 'clear', ctx.sky.lat) })).filter((x) => x.s.tone === 'hi')
+      if (!ctx.sky.dark) return `It isn't properly dark yet at ${ctx.hourLabel}. Galaxies and star clouds are faint, so wait until the sky is really dark and ask again!`
+      if (!up.length) return `None of the naked-eye wonders are well placed from ${ctx.cityName} at ${ctx.hourLabel}. Try a different time or date — they take turns through the year.`
+      const list = up.map(({ w, s }) => `${w.name.replace(/^The /, 'the ')} (${w.kind.toLowerCase()}, look ${s.dir})`).join(', ')
+      return `From ${ctx.cityName} at ${ctx.hourLabel} you could hunt for: ${list}. Most need a dark sky away from street lights, and they look like soft, misty smudges rather than sharp stars.`
+    },
+  },
+  {
     test: (q) => /what.*galaxy|galaxies/.test(q),
     answer: () => `A galaxy is an enormous family of stars, gas and dust held together by gravity — often hundreds of billions of stars swirling together. We live in one called the Milky Way, and there are trillions of other galaxies spread across the universe.`,
   },
@@ -196,6 +209,18 @@ const RULES = [
 export function askTheSky(question, ctx) {
   const q = (question || '').toLowerCase().trim()
   if (!q) return "Ask me anything about tonight's sky — the Moon, the planets, the stars, or how to find a constellation!"
+
+  // A naked-eye wonder by name ("where is the Andromeda Galaxy?"). Checked
+  // before constellations, so the galaxy isn't mistaken for Andromeda herself.
+  const w = findWonder(plain(q), WONDERS, hasWords)
+  if (w) {
+    const s = wonderStatus(w, ctx.sky, 'clear', ctx.sky.lat)
+    const where = s.text === 'Never rises here' ? `It never rises above the horizon from ${ctx.cityName}, so you'd have to travel ${ctx.sky.lat >= 0 ? 'south' : 'north'} to see it.`
+      : s.alt <= 0 ? `It's below the horizon from ${ctx.cityName} at ${ctx.hourLabel}, so try another time or date.`
+      : !ctx.sky.dark ? `It's above the horizon, but wait until the sky is properly dark.`
+      : `Right now it's ${Math.round(s.alt)}° above the horizon, toward the ${s.dir}.${w.cityOk ? '' : ' You need a dark sky away from city lights.'}`
+    return `${w.name} (${w.kind.toLowerCase()}, ${w.distance} away). ${w.what} ${w.find} ${where}`
+  }
 
   // A specific constellation by name ("tell me about Orion").
   const c = findConstellation(q, ctx.constellations)

@@ -24,6 +24,10 @@ reason instead of myth, around 2,600 years ago.
   and whether it's up right now. The cards put tonight's best first, say which
   ones never rise where you are, and turn the pictures upside down when that's
   how they look from your side of the equator.
+- 🌌 **Naked-eye wonders** — the Pleiades, the Orion Nebula, the Andromeda Galaxy,
+  both Magellanic Clouds, the Jewel Box and the Coalsack: what each looks like to
+  your eyes, how to find it, and whether it's up (and whether city light hides it).
+  They're marked in the sky dome too, and there's a Wonder Seeker badge.
 - 💬 **Ask the sky** — an offline, kid-safe Q&A engine that uses tonight's real sky data.
 - 📍 **Your location** — uses the browser's geolocation (or search any city).
 - ☁️ **Live weather** — pulled from the free Open-Meteo API to judge the stargazing.
@@ -135,7 +139,9 @@ published dates and known geometry:
 - **Space Station** (`src/lib/iss.test.js`) — passes from a fixed published
   orbit are high enough, long enough and in a dark sky.
 - **Ask the sky**, **weather**, **time zones**, **sky-dome geometry**, the **install button** and
-  **badges** — each in its own `*.test.js` next to the code. The weather tests
+  **badges** — each in its own `*.test.js` next to the code. `src/data/wonders.test.js`
+  checks each wonder sits in its constellation and where its "how to find it"
+  says (the Jewel Box beside Mimosa, the two Clouds a hand-span apart). The weather tests
   use canned answers, so nothing needs the internet.
 
 GitHub runs the tests and a build on every pull request, and the deploy to

@@ -255,6 +255,23 @@ section { margin-top:40px; }
 .vis.lo { background:rgba(255,210,113,.14); color:var(--gold); }
 .vis.no { background:rgba(124,136,184,.16); color:var(--faint); }
 
+/* ---------- Naked-eye wonders ---------- */
+.wgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+.wcard { border-radius:var(--r); border:1px solid var(--line); background:var(--surface); overflow:hidden; display:flex; flex-direction:column; }
+.wcard .sky { background:linear-gradient(180deg, var(--sky-1), var(--sky-0)); line-height:0; }
+.wpic { width:100%; height:120px; display:block; }
+.wcard.down .wpic { opacity:.55; }
+.wcard .meta { padding:13px 15px 15px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.wcard .meta h3 { font-size:1.1rem; }
+.wcard .meta .row { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+.wcard .meta .sea { font-size:.8rem; color:var(--muted); }
+.wlook { font-size:.92rem; }
+.wfind { font-size:.86rem; color:var(--muted); }
+.wfind b { color:var(--fg); }
+.wmore summary { cursor:pointer; color:var(--gold); font-weight:700; font-size:.86rem; }
+.wmore p { font-size:.86rem; margin-top:6px; }
+.wcard .tick { align-self:flex-start; margin-top:auto; }
+
 /* ---------- Modal ---------- */
 .backdrop { position:fixed; inset:0; background:rgba(5,8,22,.7); backdrop-filter:blur(3px); z-index:50;
   display:flex; align-items:flex-end; justify-content:center; padding:0; }

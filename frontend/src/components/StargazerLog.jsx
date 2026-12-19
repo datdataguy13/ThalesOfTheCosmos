@@ -87,7 +87,7 @@ function SaveCopy({ found, savedAt, unsaved, markSaved, restore }) {
   )
 }
 
-export default function StargazerLog({ found, toggle, badges, planets, constellations, savedAt, unsaved, markSaved, restore }) {
+export default function StargazerLog({ found, toggle, badges, planets, constellations, wonders, savedAt, unsaved, markSaved, restore }) {
   const earned = badges.filter((b) => b.earned).length
   return (
     <div className="panel pad log">
@@ -122,6 +122,12 @@ export default function StargazerLog({ found, toggle, badges, planets, constella
         <div className="k">Constellations</div>
         <div className="ticks">
           {constellations.map((c) => <Tick key={c.name} id={'con:' + c.name} label={c.name} found={found} toggle={toggle} />)}
+        </div>
+      </div>
+      <div className="tickgroup">
+        <div className="k">Wonders</div>
+        <div className="ticks">
+          {wonders.map((w) => <Tick key={w.id} id={'wonder:' + w.id} label={w.name.replace(/^The /, '')} found={found} toggle={toggle} />)}
         </div>
       </div>
       <SaveCopy found={found} savedAt={savedAt} unsaved={unsaved} markSaved={markSaved} restore={restore} />

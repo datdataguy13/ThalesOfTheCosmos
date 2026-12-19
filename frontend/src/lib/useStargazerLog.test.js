@@ -17,6 +17,8 @@ describe('badges', () => {
     expect(progress('star-hopper', found)).toBe(1)
     expect(progress('station-spotter', found)).toBe(1)
     expect(progress('wish-maker', found)).toBe(0)
+    expect(progress('wonder-seeker', seen('wonder:pleiades', 'wonder:lmc', 'con:Orion'))).toBe(2)
+    expect(progress('first-light', seen('wonder:pleiades'))).toBe(1)
   })
 
   it('needs the Moon, 4 planets and 12 constellations for Sky Master, and no more', () => {

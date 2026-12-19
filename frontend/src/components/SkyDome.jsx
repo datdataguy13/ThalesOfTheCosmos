@@ -23,7 +23,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const mixColour = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`
 
 // Turn the catalogue into directions for this place and moment.
-function buildScene(sky, planets, stories, southern) {
+function buildScene(sky, planets, stories, wonders, southern) {
   const at = (ra, dec) => toHorizon(ra, dec, sky.lst, sky.lat, sky.T)
   const n = SKY.stars.length / 4
   const stars = new Float32Array(n * 3)
@@ -47,6 +47,14 @@ function buildScene(sky, planets, stories, southern) {
     }
   })
 
+  // each wonder, plus a point at the end of its long side (to size and turn its glow)
+  const wonderList = wonders.map((w) => {
+    const r = w.axes[0] / 2, pa = w.pa * Math.PI / 180
+    const tipDec = w.dec + r * Math.cos(pa)
+    const tipRa = w.ra + (r * Math.sin(pa)) / Math.cos(w.dec * Math.PI / 180)
+    return { ...w, label: w.name.replace(/^The /, ''), v: at(w.ra, w.dec), tip: at(tipRa, tipDec) }
+  })
+
   const named = SKY.named.filter((s) => !SKIP_NAMES.includes(s[0])).map(([name, ra, dec]) => ({ name, v: at(ra, dec) }))
 
   const moonSprite = document.createElement('canvas')
@@ -59,10 +67,10 @@ function buildScene(sky, planets, stories, southern) {
     }),
     { key: 'Sun', label: 'Sun', v: fromAltAz(sky.sun.alt, sky.sun.az), kind: 'sun', size: 12, text: 'The Sun — never look at it directly' },
   ]
-  return { stars, n, constellations, named, bodies }
+  return { stars, n, constellations, named, bodies, wonders: wonderList }
 }
 
-export default function SkyDome({ sky, condition, planets, stories, southern, placeName, hourLabel, onStory }) {
+export default function SkyDome({ sky, condition, planets, stories, wonders = [], southern, placeName, hourLabel, onStory }) {
   const stageRef = useRef(null)
   const canvasRef = useRef(null)
   const frame = useRef(0)
@@ -81,13 +89,15 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
   const canSense = useMemo(() => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window
     && window.matchMedia && window.matchMedia('(pointer: coarse)').matches, [])
 
-  const scene = useMemo(() => buildScene(sky, planets, stories, southern), [sky, planets, stories, southern])
+  const scene = useMemo(() => buildScene(sky, planets, stories, wonders, southern), [sky, planets, stories, wonders, southern])
   const sceneRef = useRef(scene)
   sceneRef.current = scene
 
   // 0 = properly dark, 1 = Sun on the horizon or higher
   const daylight = clamp((sky.sun.alt + 12) / 12, 0, 1)
   const faintest = (FAINTEST[condition] || 5.2) - daylight * 7
+  // the wonders are faint smudges: daylight hides them all, city light all but the Pleiades
+  const showWonder = useCallback((w) => daylight < 0.5 && (condition !== 'city' || w.cityOk), [daylight, condition])
 
   const currentCamera = () => {
     const v = view.current
@@ -155,6 +165,36 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
       }
     }
     ctx.globalAlpha = 1
+
+    // naked-eye wonders: a soft glow, or a dark patch for the Coalsack
+    for (const wd of sc.wonders) {
+      if (!showWonder(wd) || wd.v[2] < -0.05) continue
+      const p = P(wd.v)
+      if (!onScreen(p, 80)) continue
+      const t = P(wd.tip)
+      const major = Math.max(Math.hypot(t[0] - p[0], t[1] - p[1]), 7)
+      const minor = Math.max(major * (wd.axes[1] / wd.axes[0]), 5)
+      ctx.save()
+      ctx.translate(p[0], p[1])
+      ctx.rotate(Math.atan2(t[1] - p[1], t[0] - p[0]))
+      ctx.scale(1, minor / major)
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, major)
+      if (wd.fig === 'dark') {
+        g.addColorStop(0, 'rgba(0,0,6,0.75)'); g.addColorStop(0.7, 'rgba(0,0,6,0.45)'); g.addColorStop(1, 'rgba(0,0,6,0)')
+      } else {
+        const c = wd.fig === 'nebula' ? '255,159,200' : wd.fig === 'cluster' ? '157,184,255' : '242,230,207'
+        g.addColorStop(0, `rgba(${c},0.55)`); g.addColorStop(0.5, `rgba(${c},0.18)`); g.addColorStop(1, `rgba(${c},0)`)
+      }
+      ctx.fillStyle = g
+      ctx.beginPath(); ctx.arc(0, 0, major, 0, 6.2832); ctx.fill()
+      if (wd.fig === 'dark') { // a faint dotted edge, so the patch can be found on a plain dark sky
+        ctx.setLineDash([3, 4]); ctx.lineWidth = 1 / Math.min(1, minor / major)
+        ctx.strokeStyle = 'rgba(200,210,255,0.25)'
+        ctx.beginPath(); ctx.arc(0, 0, major * 0.8, 0, 6.2832); ctx.stroke()
+        ctx.setLineDash([])
+      }
+      ctx.restore()
+    }
 
     // constellation lines — story ones in gold, the rest faint blue
     const lineFade = 1 - daylight * 0.75
@@ -271,6 +311,16 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
       }
       ctx.textAlign = 'center'
     }
+    for (const wd of sc.wonders) {
+      if (!showWonder(wd) || wd.v[2] < 0.02) continue
+      const p = P(wd.v)
+      if (!onScreen(p, 0)) continue
+      // beside the glow, so it doesn't sit on the constellation name at the middle of the pattern
+      ctx.textAlign = 'left'
+      label(wd.label, p[0] + 13, p[1], '700 11px Nunito, system-ui, sans-serif', 'rgba(246,190,226,0.9)')
+      ctx.textAlign = 'center'
+      found.push({ x: p[0], y: p[1], r: 30, wonder: wd })
+    }
     for (const b of sc.bodies) {
       const p = P(b.v)
       if (!onScreen(p)) continue
@@ -316,7 +366,7 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
 
     hits.current = found
     if (v.anim && !frame.current) frame.current = requestAnimationFrame(draw)
-  }, [daylight, faintest])
+  }, [daylight, faintest, showWonder])
 
   const redraw = useCallback(() => { if (!frame.current) frame.current = requestAnimationFrame(draw) }, [draw])
 
@@ -373,6 +423,9 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
       setCaption(aa.alt > 0
         ? `${b.text}. It's ${Math.round(aa.alt)}° above the horizon, toward the ${dirOf(aa.az)}.`
         : `${b.text}. It's below the horizon right now.`)
+    } else if (best.wonder) {
+      const wd = best.wonder, aa = toAltAz(wd.v)
+      setCaption(`${wd.name} — ${wd.kind.toLowerCase()}, ${wd.distance} away. ${wd.look} It's ${Math.round(aa.alt)}° above the horizon, toward the ${dirOf(aa.az)}.`)
     } else onStory(best.story)
   }
 
@@ -434,12 +487,14 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
   const description = useMemo(() => describeSky(
     scene.bodies.filter((b) => b.kind !== 'sun' && b.v[2] > 0 && !b.hidden),
     scene.constellations.filter((c) => c.story >= 0 && c.centre[2] > 0.05).map((c) => ({ label: c.name, v: c.centre })),
-  ), [scene])
+    scene.wonders.filter((w) => showWonder(w) && w.v[2] > 0.05).map((w) => ({ label: w.name, v: w.v })),
+  ), [scene, showWonder])
 
   const places = useMemo(() => [
     ...scene.bodies.filter((b) => b.kind !== 'sun' && b.v[2] > 0.03 && !b.hidden).map((b) => ({ key: b.key, label: b.label, v: b.v })),
     ...scene.constellations.filter((c) => c.story >= 0 && c.centre[2] > 0.1).map((c) => ({ key: c.id, label: c.name, v: c.centre })),
-  ], [scene])
+    ...scene.wonders.filter((w) => showWonder(w) && w.v[2] > 0.1).map((w) => ({ key: 'w:' + w.id, label: w.name, v: w.v })),
+  ], [scene, showWonder])
 
   function goTo(key) {
     setGoto('')

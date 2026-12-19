@@ -131,10 +131,11 @@ export function whereIs(v) {
 }
 
 // A spoken summary of the dome: what's above the horizon and where.
-export function describeSky(bodies, constellations) {
+export function describeSky(bodies, constellations, wonders = []) {
   const list = (items) => items.map((x) => `${x.label}, ${whereIs(x.v)}`).join('; ')
   const parts = []
   parts.push(bodies.length ? `Above the horizon: ${list(bodies)}.` : 'No Moon or bright planets are above the horizon.')
   if (constellations.length) parts.push(`Constellations up: ${list(constellations)}.`)
+  if (wonders.length) parts.push(`Wonders to find: ${list(wonders)}.`)
   return parts.join(' ')
 }

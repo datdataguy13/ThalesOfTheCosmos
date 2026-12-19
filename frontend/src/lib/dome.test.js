@@ -124,6 +124,11 @@ describe('describing the sky in words', () => {
     )).toBe('Above the horizon: Moon, halfway up in the south; Jupiter, low in the east. Constellations up: Orion, halfway up in the south-east.')
   })
 
+  it('adds the wonders that are up', () => {
+    expect(describeSky([], [], [{ label: 'The Pleiades', v: fromAltAz(60, 180) }]))
+      .toBe('No Moon or bright planets are above the horizon. Wonders to find: The Pleiades, high in the south.')
+  })
+
   it('says so when nothing bright is up', () => {
     expect(describeSky([], [])).toBe('No Moon or bright planets are above the horizon.')
   })

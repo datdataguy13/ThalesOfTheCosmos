@@ -13,7 +13,7 @@ import { toISO } from './time.js'
 
 export const BACKUP_KIND = 'thales-of-the-cosmos-log'
 
-const ID = /^(moon|iss|meteor|(planet|con|drawn):[^\n]{1,40})$/
+const ID = /^(moon|iss|meteor|(planet|con|wonder|drawn):[^\n]{1,40})$/
 const MAX_ENTRIES = 500
 
 export function makeBackup(found, now = Date.now()) {

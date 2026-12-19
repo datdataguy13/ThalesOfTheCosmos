@@ -16,6 +16,39 @@ const fakeCtx = (saturn, dark = true) => ({
 const ask = (q, ctx = realCtx) => askTheSky(q, ctx)
 const FALLBACK = /^Great question!/
 
+describe('wonders', () => {
+  it.each([
+    ['Where is the Andromeda Galaxy?', 'The Andromeda Galaxy'],
+    ['What are the Seven Sisters?', 'The Pleiades'],
+    ['tell me about the Small Magellanic Cloud', 'The Small Magellanic Cloud'],
+    ['What is the Coalsack?', 'The Coalsack'],
+    ['Where is the Orion Nebula?', 'The Orion Nebula'],
+  ])('"%s" → %s', (q, name) => {
+    expect(ask(q).startsWith(name + ' (')).toBe(true)
+  })
+
+  it('still knows Andromeda the princess from the galaxy', () => {
+    expect(ask('Tell me about Andromeda').startsWith('Andromeda (')).toBe(true)
+  })
+
+  it('says a southern wonder never rises from London', () => {
+    expect(ask('Where is the Large Magellanic Cloud?')).toMatch(/never rises above the horizon from London, so you'd have to travel south/)
+  })
+
+  it('lists the wonders up tonight', () => {
+    // a December evening in London: the Pleiades and Andromeda are both well up
+    const a = ask('Can I see a galaxy tonight?')
+    expect(a).toMatch(/the Pleiades/)
+    expect(a).toMatch(/the Andromeda Galaxy/)
+    expect(a).not.toMatch(/Magellanic/)
+  })
+
+  it('still explains galaxies and nebulae in general', () => {
+    expect(ask('What is a galaxy?')).toMatch(/^A galaxy is/)
+    expect(ask('What is a nebula?')).toMatch(/^A nebula is/)
+  })
+})
+
 describe('constellations', () => {
   it.each([
     ['Tell me about Orion', 'Orion'],

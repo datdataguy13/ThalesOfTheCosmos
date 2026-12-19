@@ -3,6 +3,7 @@ import { computeSky, altOf, roughTzHours } from './astro.js'
 import { CITIES } from './data/cities.js'
 import { PLANETS } from './data/planets.js'
 import { CONSTELLATIONS } from './data/constellations.js'
+import { WONDERS } from './data/wonders.js'
 import { getCurrentLocation, placeNameFor, searchCity } from './lib/location.js'
 import { getWeather } from './lib/weather.js'
 import Starfield from './components/Starfield.jsx'
@@ -16,9 +17,11 @@ import BestNights from './components/BestNights.jsx'
 import SkyEvents from './components/SkyEvents.jsx'
 import ConstellationGame from './components/ConstellationGame.jsx'
 import StargazerLog from './components/StargazerLog.jsx'
+import WonderPicture from './components/WonderPicture.jsx'
 import { useStargazerLog } from './lib/useStargazerLog.js'
 import { useInstall } from './lib/install.js'
 import { riseKind, seenUpsideDown } from './lib/figure.js'
+import { wonderStatus } from './lib/wonders.js'
 import { load, save } from './lib/storage.js'
 import { toISO, fromISO, tzOffsetHours } from './lib/time.js'
 
@@ -306,7 +309,7 @@ export default function App() {
           </div>
           <Suspense fallback={<div className="panel pad light">Unrolling the star map…</div>}>
             <SkyDome
-              sky={sky} condition={condition} planets={PLANETS} stories={CONSTELLATIONS} southern={southern}
+              sky={sky} condition={condition} planets={PLANETS} stories={CONSTELLATIONS} wonders={WONDERS} southern={southern}
               placeName={place.name} hourLabel={hourLabel} onStory={setOpen}
             />
           </Suspense>
@@ -454,10 +457,52 @@ export default function App() {
           </div>
         </section>
 
-        {/* DRAWING GAME */}
+        {/* NAKED-EYE WONDERS */}
         <section>
           <div className="sechead">
             <span className="eyebrow">Step 8</span>
+            <h2>Wonders beyond the stars</h2>
+            <p>Star clusters, glowing clouds and whole other galaxies you can see with just your eyes.</p>
+          </div>
+          <div className="wgrid">
+            {/* best placed first; ones that never rise from here go last */}
+            {WONDERS
+              .map((w) => ({ w, s: wonderStatus(w, sky, condition, place.lat) }))
+              .sort((a, b) => (a.s.text === 'Never rises here') - (b.s.text === 'Never rises here') || b.s.alt - a.s.alt)
+              .map(({ w, s }) => {
+                const seen = !!log.found['wonder:' + w.id]
+                return (
+                  <article className={'wcard' + (s.tone === 'no' ? ' down' : '')} key={w.id} aria-labelledby={'wonder-' + w.id}>
+                    <div className="sky"><WonderPicture w={w} /></div>
+                    <div className="meta">
+                      <h3 id={'wonder-' + w.id}>{w.name}</h3>
+                      <div className="row">
+                        <span className="sea">{w.kind} · {w.distance}</span>
+                        <span className={'vis ' + s.tone}>{s.text}</span>
+                      </div>
+                      <p className="wlook">{w.look}</p>
+                      <p className="wfind"><b>How to find it:</b> {w.find}</p>
+                      <details className="wmore">
+                        <summary>Tell me more</summary>
+                        <p>{w.what}</p>
+                        <p className="pfact">★ {w.fact}</p>
+                        <p>{w.legend}</p>
+                      </details>
+                      <button className={'tick' + (seen ? ' on' : '')} onClick={() => log.toggle('wonder:' + w.id)} aria-pressed={seen}>
+                        <span className="box" aria-hidden="true">{seen ? '✓' : ''}</span>I saw it!<span className="sr-only"> ({w.name})</span>
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+          </div>
+          <p className="note">These look like soft, misty smudges rather than sharp points. Give your eyes 15 minutes in the dark, keep away from street lights, and try looking just to one side — the edge of your eye sees faint light best.</p>
+        </section>
+
+        {/* DRAWING GAME */}
+        <section>
+          <div className="sechead">
+            <span className="eyebrow">Step 9</span>
             <h2>Connect the stars</h2>
             <p>Can you draw each constellation from memory? Join the stars to find out.</p>
           </div>
@@ -470,12 +515,12 @@ export default function App() {
         {/* STARGAZER LOG */}
         <section>
           <div className="sechead">
-            <span className="eyebrow">Step 9</span>
+            <span className="eyebrow">Step 10</span>
             <h2>My stargazer badges</h2>
             <p>Tick off what you've really seen outside and collect them all.</p>
           </div>
           <StargazerLog
-            found={log.found} toggle={log.toggle} badges={log.badges} planets={PLANETS} constellations={CONSTELLATIONS}
+            found={log.found} toggle={log.toggle} badges={log.badges} planets={PLANETS} constellations={CONSTELLATIONS} wonders={WONDERS}
             savedAt={log.savedAt} unsaved={log.unsaved} markSaved={log.markSaved} restore={log.restore}
           />
         </section>

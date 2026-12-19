@@ -4,7 +4,8 @@ import { hasUnsavedTicks, mergeFound } from './badgeBackup.js'
 
 // The stargazer's log: a checklist of things a child has really seen, saved on
 // this device only. Each entry is an id such as "moon", "planet:Saturn",
-// "con:Orion", "iss", "meteor" or "drawn:Orion" (from the drawing game).
+// "con:Orion", "wonder:pleiades", "iss", "meteor" or "drawn:Orion" (from the
+// drawing game).
 
 const KEY = 'cosmos.log'
 const SAVED_KEY = 'cosmos.log-saved' // when a copy was last saved to a file
@@ -19,6 +20,7 @@ export const BADGES = [
   { id: 'planet-hunter', ico: '🪐', name: 'Planet Hunter', goal: 3, how: 'Spot 3 different planets', progress: (f) => count(f, 'planet:') },
   { id: 'star-hopper', ico: '⭐', name: 'Star Hopper', goal: 5, how: 'Find 5 constellations', progress: (f) => count(f, 'con:') },
   { id: 'myth-master', ico: '📜', name: 'Myth Master', goal: 10, how: 'Find 10 constellations', progress: (f) => count(f, 'con:') },
+  { id: 'wonder-seeker', ico: '🌌', name: 'Wonder Seeker', goal: 3, how: "Spot 3 of the sky's hidden wonders", progress: (f) => count(f, 'wonder:') },
   { id: 'station-spotter', ico: '🛰️', name: 'Station Spotter', goal: 1, how: 'Watch the Space Station fly over', progress: (f) => (f.iss ? 1 : 0) },
   { id: 'wish-maker', ico: '🌠', name: 'Wish Maker', goal: 1, how: 'See a shooting star', progress: (f) => (f.meteor ? 1 : 0) },
   { id: 'star-artist', ico: '✏️', name: 'Star Artist', goal: 3, how: 'Draw 3 constellations in the game', progress: (f) => count(f, 'drawn:') },
