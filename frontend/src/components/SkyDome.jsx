@@ -2,7 +2,7 @@ import { useRef, useEffect, useState, useMemo, useCallback } from 'react'
 import SKY from '../data/sky.json'
 import {
   toHorizon, fromAltAz, toAltAz, cameraFromLook, cameraFromDevice, turnCamera, blendCamera,
-  scaleFor, project, horizonCircle,
+  scaleFor, project, horizonCircle, describeSky,
 } from '../lib/dome.js'
 import { dirOf, RAD, clamp, n360 } from '../astro.js'
 import { drawMoon } from './Moon.jsx'
@@ -435,6 +435,12 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
   }
 
   // ---------- "take me to…" ----------
+  // What a screen reader hears about the picture (the canvas itself is silent).
+  const description = useMemo(() => describeSky(
+    scene.bodies.filter((b) => b.kind !== 'sun' && b.v[2] > 0 && !b.hidden),
+    scene.constellations.filter((c) => c.story >= 0 && c.centre[2] > 0.05).map((c) => ({ label: c.name, v: c.centre })),
+  ), [scene])
+
   const places = useMemo(() => [
     ...scene.bodies.filter((b) => b.kind !== 'sun' && b.v[2] > 0.03 && !b.hidden).map((b) => ({ key: b.key, label: b.label, v: b.v })),
     ...scene.constellations.filter((c) => c.story >= 0 && c.centre[2] > 0.1).map((c) => ({ key: c.id, label: c.name, v: c.centre })),
@@ -559,9 +565,11 @@ export default function SkyDome({ sky, condition, planets, stories, southern, pl
         <canvas
           ref={canvasRef} tabIndex={0} role="img"
           aria-label={`The sky from ${placeName} at ${hourLabel}. Use the arrow keys to look around and plus or minus to zoom.`}
+          aria-describedby="dome-description"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
         />
+        <p id="dome-description" className="sr-only">{description}</p>
         {sunUp && <div className="dome-flag">☀️ The Sun is still up — the stars are there, but daylight hides them. Pick a later time.</div>}
       </div>
       <div className="dome-foot">

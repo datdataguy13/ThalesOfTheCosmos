@@ -71,5 +71,6 @@ export default function Moon({ frac, size = 210, flip = false }) {
   useEffect(() => {
     if (ref.current) drawMoon(ref.current, frac, size, flip)
   }, [frac, size, flip])
-  return <canvas ref={ref} className="moon-canvas" />
+  // Decoration: the phase is always written next to it.
+  return <canvas ref={ref} className="moon-canvas" aria-hidden="true" />
 }

@@ -255,20 +255,20 @@ export default function App() {
           {/* controls */}
           <div className="controls">
             <div className="ctrl">
-              <label>Which night?</label>
-              <input type="date" value={dateStr} onChange={(e) => e.target.value && setDateStr(e.target.value)} />
+              <label htmlFor="pick-night">Which night?</label>
+              <input id="pick-night" type="date" value={dateStr} onChange={(e) => e.target.value && setDateStr(e.target.value)} />
             </div>
             <div className="ctrl">
-              <label>What time?</label>
-              <select value={hour} onChange={(e) => setHour(+e.target.value)}>
+              <label htmlFor="pick-hour">What time?</label>
+              <select id="pick-hour" value={hour} onChange={(e) => setHour(+e.target.value)}>
                 {[18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5].map((h) => (
                   <option key={h} value={h}>{hourText(h)}{h < 6 ? ' (after midnight)' : ''}</option>
                 ))}
               </select>
             </div>
             <div className="ctrl">
-              <label>Tonight's sky {weatherState === 'ok' && !override && <span className="live">● live</span>}</label>
-              <select value={condition} onChange={(e) => setOverride(e.target.value)}>
+              <label htmlFor="pick-sky">Tonight's sky {weatherState === 'ok' && !override && <span className="live">● live</span>}</label>
+              <select id="pick-sky" value={condition} onChange={(e) => setOverride(e.target.value)}>
                 {Object.entries(SKY_META).map(([k, v]) => (
                   <option key={k} value={k}>{v.ico} {v.label}</option>
                 ))}
