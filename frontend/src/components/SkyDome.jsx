@@ -29,7 +29,7 @@ const mixColour = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) 
 
 // Turn the catalogue into directions for this place and moment.
 function buildScene(sky, planets, stories, southern) {
-  const at = (ra, dec) => toHorizon(ra, dec, sky.lst, sky.lat)
+  const at = (ra, dec) => toHorizon(ra, dec, sky.lst, sky.lat, sky.T)
   const n = SKY.stars.length / 4
   const stars = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) {
