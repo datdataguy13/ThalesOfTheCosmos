@@ -1,6 +1,6 @@
 # 🔭 Thales of the Cosmos
 
-### ▶ Try it live: **https://datdataguy13.github.io/ThalesOfTheCosmos/**
+### ▶ Try it live: **https://thalescosmos.com/**
 
 A kid-friendly stargazing guide. Enter where you are and it tells you — from real
 astronomy — what's in the sky tonight: the Moon's phase, which planets are up and
@@ -48,14 +48,14 @@ opens with no signal once you've visited it online (handy in the garden or at
 a campsite). Nothing to download from an app store.
 
 **iPhone or iPad**
-1. Open https://datdataguy13.github.io/ThalesOfTheCosmos/ in **Safari**.
+1. Open https://thalescosmos.com/ in **Safari**.
 2. Tap the **Share** button (the square with an arrow ⬆️).
 3. Scroll down and tap **Add to Home Screen**, then **Add**.
 
 The app's **📲 Add to Home Screen** button at the top shows these steps too.
 
 **Android**
-1. Open https://datdataguy13.github.io/ThalesOfTheCosmos/ in **Chrome**.
+1. Open https://thalescosmos.com/ in **Chrome**.
 2. Tap the **📲 Install app** button at the top of the page, or the ⋮ menu →
    **Install app**.
 

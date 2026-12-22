@@ -43,8 +43,8 @@ jobs:
         run: npm run build
         working-directory: frontend
         env:
-          # Serve assets from the project sub-path, e.g. /ThalesOfTheCosmos/
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # Served from the root of the custom domain, https://thalescosmos.com/
+          VITE_BASE: /
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
